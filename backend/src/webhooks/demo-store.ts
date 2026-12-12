@@ -38,10 +38,13 @@ export function demoConversationId(from: string, to: string): string {
 }
 
 export function demoReplyFor(text: string): string {
-  const order = text.match(/(\d+)\s*x\s+(product\s*[abc])/i);
+  const order = text.match(/(\d+)\s*x\s+(product\s*[a-z]+)/i);
   if (order) {
     const qty = Number(order[1]);
     const name = order[2].trim();
+    if (qty < 1) {
+      return `Quantity must be at least 1 — how many × ${name} would you like?`;
+    }
     const stock = DEMO_STOCK[productKey(name)];
     if (stock === undefined) {
       return `I don't have ${name} in the catalogue. Ask about Product A, B or C.`;
@@ -52,7 +55,16 @@ export function demoReplyFor(text: string): string {
     return `Done! I've placed your order for ${qty} × ${name}. Anything else?`;
   }
 
-  const stockQ = text.match(/stock (?:for|of)\s+(product\s*[abc])/i);
+  const noQty = text.match(/want\s+(product\s*[a-z]+)/i);
+  if (noQty) {
+    const name = noQty[1].trim();
+    if (DEMO_STOCK[productKey(name)] === undefined) {
+      return `I don't have ${name} in the catalogue. Ask about Product A, B or C.`;
+    }
+    return `How many × ${name} would you like?`;
+  }
+
+  const stockQ = text.match(/stock (?:for|of)\s+(product\s*[a-z]+)/i);
   if (stockQ) {
     const name = stockQ[1].trim();
     const stock = DEMO_STOCK[productKey(name)];
