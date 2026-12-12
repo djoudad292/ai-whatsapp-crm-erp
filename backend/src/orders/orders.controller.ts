@@ -6,6 +6,7 @@ import { DataSource } from "typeorm";
 import { OrderWorkflowService } from "./order-workflow.service";
 import { WebhookEvent } from "../database/entities/webhook-event.entity";
 import { Product } from "../database/entities/product.entity";
+import { demoPayloads, demoPushMessage, demoReplyFor, demoConversationId } from "../webhooks/demo-store";
 
 @Controller("api/orders")
 export class OrdersController {
@@ -63,6 +64,23 @@ export class OrdersController {
 
   @Post("webhooks/:id/process")
   async processWebhook(@Param("id") id: string) {
+    if (!this.ds.isInitialized) {
+      // No-DB demo mode: deterministic reply from the in-memory payload.
+      const payload = demoPayloads.get(id);
+      if (!payload) {
+        throw new HttpException(
+          { error: "demo_payload_not_found", id },
+          HttpStatus.NOT_FOUND,
+        );
+      }
+      const reply = demoReplyFor(payload.text);
+      demoPushMessage(demoConversationId(payload.from, payload.to), {
+        direction: "outbound",
+        body: reply,
+        createdAt: new Date().toISOString(),
+      });
+      return { ok: true, demo: true, reply };
+    }
     const result = await this.workflow.processPendingWebhook(id);
     return result;
   }

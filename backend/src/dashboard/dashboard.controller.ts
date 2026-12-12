@@ -8,6 +8,7 @@ import { Customer } from "../database/entities/customer.entity";
 import { Product } from "../database/entities/product.entity";
 import { AuditLog } from "../database/entities/audit-log.entity";
 import { ApprovalRequest } from "../database/entities/approval-request.entity";
+import { demoMessages } from "../webhooks/demo-store";
 
 /**
  * Read-only dashboard API + approval actions.
@@ -62,6 +63,10 @@ export class DashboardController {
 
   @Get("conversations/:id/messages")
   async messages(@Param("id") id: string) {
+    if (!this.ds.isInitialized) {
+      // No-DB demo mode: serve the in-memory thread (webhook + reply).
+      return demoMessages.get(id) ?? [];
+    }
     return this.ds.getRepository(Message).find({
       where: { conversationId: id },
       order: { createdAt: "ASC" },

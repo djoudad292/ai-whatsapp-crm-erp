@@ -10,6 +10,7 @@ import {
   WhatsAppMessageStatus,
   validateWhatsAppPayload,
 } from "./webhooks.dto";
+import { demoPayloads, demoPushMessage, demoConversationId } from "./demo-store";
 
 /**
  * Inbound WhatsApp webhook endpoint consumed by the mock gateway UI.
@@ -48,8 +49,24 @@ export class WebhooksController {
     // PostgreSQL), acknowledge the webhook with 202 instead of failing with 500.
     // The message is accepted but not persisted until a database is configured.
     if (!this.ds.isInitialized) {
+      // No-DB demo mode: keep the payload in memory so the process +
+      // messages endpoints can complete the /try flow end to end.
+      const conversationId = demoConversationId(payload.from, payload.to);
+      demoPayloads.set(payload.id, {
+        id: payload.id,
+        from: payload.from,
+        to: payload.to,
+        text: payload.text,
+      });
+      demoPushMessage(conversationId, {
+        direction: "inbound",
+        body: payload.text,
+        createdAt: new Date().toISOString(),
+      });
       return {
         status: "accepted",
+        webhookEventId: payload.id,
+        conversationId,
         note: "database not configured; webhook acknowledged but not persisted",
       };
     }
