@@ -11,6 +11,18 @@ function uuid() {
   });
 }
 
+// Per-visitor demo number (sessionStorage): every visitor gets their own
+// conversation thread instead of sharing one accumulating thread.
+function demoPhone() {
+  const KEY = "crm-demo-phone";
+  let phone = sessionStorage.getItem(KEY);
+  if (!phone) {
+    phone = `+213555${String(Math.floor(100000 + Math.random() * 900000))}`;
+    sessionStorage.setItem(KEY, phone);
+  }
+  return phone;
+}
+
 interface Bubble {
   id: string;
   role: "user" | "assistant" | "error";
@@ -46,7 +58,7 @@ export function DemoChat({ starter }: { starter: string }) {
         method: "POST",
         body: JSON.stringify({
           id, timestamp: new Date().toISOString(),
-          from: "+213555000001", to: "demo", text: body, status: "delivered",
+          from: demoPhone(), to: "demo", text: body, status: "delivered",
         }),
       });
       await apiFetch(`/api/orders/webhooks/${created.webhookEventId}/process`, { method: "POST" });
