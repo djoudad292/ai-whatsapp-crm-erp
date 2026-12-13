@@ -1,4 +1,4 @@
-import { Body, Controller, Post, HttpStatus, HttpException, Inject } from "@nestjs/common";
+import { Body, Controller, Get, Post, Query, HttpStatus, HttpException, Inject } from "@nestjs/common";
 import { DataSource } from "typeorm";
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { WebhookEvent } from "../database/entities/webhook-event.entity";
@@ -26,6 +26,44 @@ import { demoPayloads, demoPushMessage, demoConversationId } from "./demo-store"
  *    wiring the Message entity into the webhook pipeline.
  *  - Returns 200 with the persisted ids.
  */
+/**
+ * Normalize a real Meta WhatsApp Cloud API webhook payload
+ * (entry[].changes[].value.messages[]) into the internal payload shape
+ * the validator/workflow already understand. Returns null when the body
+ * is already internal-shaped (the /try demo frontend), and the string
+ * "STATUS" for delivery-status webhooks (ack-only, nothing to ingest).
+ */
+function normalizeMetaPayload(body: unknown): Record<string, unknown> | "STATUS" | null {
+  if (!body || typeof body !== "object") return null;
+  const entries = (body as any).entry;
+  if (!Array.isArray(entries)) return null;
+  for (const entry of entries) {
+    const changes = entry?.changes;
+    if (!Array.isArray(changes)) continue;
+    for (const change of changes) {
+      const value = change?.value;
+      if (!value) continue;
+      if (Array.isArray(value.statuses) && value.statuses.length) return "STATUS";
+      const messages = value.messages;
+      if (!Array.isArray(messages)) continue;
+      for (const msg of messages) {
+        if (msg?.type === "text" && typeof msg?.text?.body === "string") {
+          const tsSec = Number(msg.timestamp);
+          return {
+            id: String(msg.id ?? `meta-${Date.now()}`),
+            timestamp: Number.isFinite(tsSec) ? new Date(tsSec * 1000).toISOString() : new Date().toISOString(),
+            from: String(msg.from ?? "whatsapp-user"),
+            to: String(value.metadata?.phone_number_id ?? "whatsapp"),
+            text: msg.text.body,
+            status: "delivered",
+          };
+        }
+      }
+    }
+  }
+  return null;
+}
+
 @Controller("webhooks")
 export class WebhooksController {
   constructor(
@@ -33,9 +71,25 @@ export class WebhooksController {
     @Inject(OrderWorkflowService) private readonly workflow?: OrderWorkflowService,
   ) {}
 
+  // Meta webhook verification handshake (GET hub.challenge). The token
+  // must match WHATSAPP_VERIFY_TOKEN configured in the Meta app; a dev
+  // default keeps local testing possible — set the env var in production.
+  @Get("whatsapp")
+  verify(@Query() query: Record<string, string>) {
+    const expected = process.env.WHATSAPP_VERIFY_TOKEN || "crm-whatsapp-verify";
+    if (query["hub.mode"] === "subscribe" && query["hub.verify_token"] === expected) {
+      return query["hub.challenge"] ?? "";
+    }
+    throw new HttpException({ error: "verification_failed" }, HttpStatus.FORBIDDEN);
+  }
+
   @Post("whatsapp")
   async ingest(@Body() body: unknown) {
-    const validation = validateWhatsAppPayload(body);
+    const normalized = normalizeMetaPayload(body);
+    if (normalized === "STATUS") {
+      return { status: "ignored", reason: "delivery_status_webhook" };
+    }
+    const validation = validateWhatsAppPayload(normalized ?? body);
     if (!validation.valid) {
       throw new HttpException(
         { error: "invalid_payload", errors: validation.errors },
