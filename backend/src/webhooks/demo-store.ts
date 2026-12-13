@@ -30,7 +30,16 @@ const DEMO_STOCK: Record<string, number> = {
 };
 
 function productKey(raw: string): string {
-  return raw.trim().toLowerCase();
+  return raw.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+/** Canonical display: known products as "Product B", others single-spaced. */
+function displayName(raw: string): string {
+  const key = productKey(raw);
+  if (DEMO_STOCK[key] !== undefined) {
+    return `Product ${key.slice(-1).toUpperCase()}`;
+  }
+  return raw.trim().replace(/\s+/g, " ");
 }
 
 export function demoConversationId(from: string, to: string): string {
@@ -38,27 +47,55 @@ export function demoConversationId(from: string, to: string): string {
 }
 
 export function demoReplyFor(text: string): string {
-  const order = text.match(/(\d+)\s*x\s+(product\s*[a-z]+)/i);
-  if (order) {
-    const qty = Number(order[1]);
-    const name = order[2].trim();
-    if (qty < 1) {
-      return `Quantity must be at least 1 — how many × ${name} would you like?`;
+  // Decimal / negative quantities must not silently become positive ints
+  // ("1.5x" ordered 5, "-1x" ordered 1 in live regression testing).
+  const decimal = text.match(/(\d+\.\d+)\s*x\s+(product\s*[a-z]+)/i);
+  if (decimal) {
+    return `Quantity must be a whole number — how many × ${displayName(decimal[2])} would you like?`;
+  }
+  const negative = text.match(/-\s*\d+\s*x\s+(product\s*[a-z]+)/i);
+  if (negative) {
+    return `Quantity can't be negative — how many × ${displayName(negative[1])} would you like?`;
+  }
+
+  // Quantity must not be preceded by a digit, dot, or minus (guards the
+  // decimal/negative cases above at the regex level too). matchAll so
+  // multi-item orders ("2x Product A and 1x Product B") handle every item.
+  const orders = [...text.matchAll(/(?:^|[^\d.\-])(\d+)\s*x\s+(product\s*[a-z]+)/gi)];
+  if (orders.length) {
+    const placed: string[] = [];
+    const issues: string[] = [];
+    for (const order of orders) {
+      const qty = Number(order[1]);
+      const name = displayName(order[2]);
+      const stock = DEMO_STOCK[productKey(order[2])];
+      if (qty < 1) {
+        issues.push(`quantity for ${name} must be at least 1`);
+      } else if (stock === undefined) {
+        issues.push(`${name} is not in the catalogue (ask about Product A, B or C)`);
+      } else if (qty > stock) {
+        issues.push(`only ${stock} × ${name} in stock`);
+      } else {
+        placed.push(`${qty} × ${name}`);
+      }
     }
-    const stock = DEMO_STOCK[productKey(name)];
-    if (stock === undefined) {
-      return `I don't have ${name} in the catalogue. Ask about Product A, B or C.`;
+    if (orders.length === 1) {
+      if (placed.length) return `Done! I've placed your order for ${placed[0]}. Anything else?`;
+      if (/must be at least 1/.test(issues[0])) return `Quantity must be at least 1 — how many would you like?`;
+      if (/not in the catalogue/.test(issues[0])) return `I don't have that product in the catalogue. Ask about Product A, B or C.`;
+      return `Sorry — ${issues[0]} right now. Want me to order what's available?`;
     }
-    if (qty > stock) {
-      return `Sorry — only ${stock} × ${name} in stock right now. Want me to order what's available?`;
-    }
-    return `Done! I've placed your order for ${qty} × ${name}. Anything else?`;
+    const parts: string[] = [];
+    if (placed.length) parts.push(`Placed: ${placed.join(", ")}.`);
+    if (issues.length) parts.push(`Note: ${issues.join("; ")}.`);
+    parts.push("Anything else?");
+    return parts.join(" ");
   }
 
   const noQty = text.match(/want\s+(product\s*[a-z]+)/i);
   if (noQty) {
-    const name = noQty[1].trim();
-    if (DEMO_STOCK[productKey(name)] === undefined) {
+    const name = displayName(noQty[1]);
+    if (DEMO_STOCK[productKey(noQty[1])] === undefined) {
       return `I don't have ${name} in the catalogue. Ask about Product A, B or C.`;
     }
     return `How many × ${name} would you like?`;
@@ -66,8 +103,8 @@ export function demoReplyFor(text: string): string {
 
   const stockQ = text.match(/stock (?:for|of)\s+(product\s*[a-z]+)/i);
   if (stockQ) {
-    const name = stockQ[1].trim();
-    const stock = DEMO_STOCK[productKey(name)];
+    const name = displayName(stockQ[1]);
+    const stock = DEMO_STOCK[productKey(stockQ[1])];
     if (stock === undefined) {
       return `I don't have ${name} in the catalogue. Ask about Product A, B or C.`;
     }
