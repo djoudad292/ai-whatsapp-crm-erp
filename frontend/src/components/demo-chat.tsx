@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { apiFetch, API_BASE } from "@/lib/api";
-import { SendHorizontal } from "lucide-react";
+import { Mic, MicOff, SendHorizontal, Volume2, VolumeX } from "lucide-react";
 
 function uuid() {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
@@ -36,6 +36,65 @@ export function DemoChat({ starter }: { starter: string }) {
     { id: "welcome", role: "assistant", text: "Hi! I'm the shop assistant. Ask about stock or order something — try “I want 2x Product A”." },
   ]);
   const [busy, setBusy] = useState(false);
+  // Voice mode (same model as the Receptionist demo's Talk): mic dictates
+  // the customer message and sends it; optionally replies are read aloud.
+  const [voiceSupported, setVoiceSupported] = useState(false);
+  const [speechSupported, setSpeechSupported] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [speakReplies, setSpeakReplies] = useState(false);
+  const recognitionRef = useRef<any>(null);
+  const speakRepliesRef = useRef(false);
+
+  useEffect(() => {
+    const w = window as any;
+    setVoiceSupported(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
+    setSpeechSupported("speechSynthesis" in window);
+    return () => {
+      try { recognitionRef.current?.stop(); } catch {}
+      try { window.speechSynthesis?.cancel(); } catch {}
+    };
+  }, []);
+
+  function speak(text: string) {
+    if (!("speechSynthesis" in window)) return;
+    try { recognitionRef.current?.stop(); } catch {}
+    setListening(false);
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 1;
+    u.onend = () => setSpeaking(false);
+    u.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.speak(u);
+  }
+
+  function toggleListen() {
+    if (listening) {
+      try { recognitionRef.current?.stop(); } catch {}
+      return;
+    }
+    const w = window as any;
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!SR || speaking || busy) return;
+    const rec = new SR();
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    rec.continuous = false;
+    rec.onresult = (event: any) => {
+      const transcript = event?.results?.[0]?.[0]?.transcript ?? "";
+      if (transcript.trim()) void send(transcript);
+    };
+    rec.onerror = () => setListening(false);
+    rec.onend = () => setListening(false);
+    recognitionRef.current = rec;
+    try {
+      rec.start();
+      setListening(true);
+    } catch {
+      setListening(false);
+    }
+  }
 
   // A suggestion chip was clicked: load it into the input and focus it so
   // the customer can review/edit before sending. (useState(starter) alone
@@ -46,8 +105,8 @@ export function DemoChat({ starter }: { starter: string }) {
     inputRef.current?.focus();
   }, [starter]);
 
-  async function send() {
-    const body = text.trim();
+  async function send(override?: string) {
+    const body = (override ?? text).trim();
     if (!body || busy) return;
     setBusy(true);
     const id = uuid();
@@ -67,6 +126,7 @@ export function DemoChat({ starter }: { starter: string }) {
       const replies = msgs.filter((m) => m.direction === "outbound").map((m) => m.body);
       const reply = replies[replies.length - 1] ?? "Done — but I couldn't find a reply in the thread.";
       setLog((l) => [...l, { id: `${id}-a`, role: "assistant", text: reply }]);
+      if (speakRepliesRef.current) speak(reply);
     } catch (e: any) {
       setLog((l) => [...l, { id: `${id}-e`, role: "error", text: `Something went wrong: ${e.message} (backend: ${API_BASE})` }]);
     } finally {
@@ -93,6 +153,9 @@ export function DemoChat({ starter }: { starter: string }) {
         ))}
         {busy && <div className="self-start animate-pulse rounded-2xl bg-surface-alt px-3 py-2 text-sm text-fg-muted">…</div>}
       </div>
+      {listening && (
+        <div className="border-t border-border px-3 pt-2 text-xs text-danger" role="status">🎤 Listening… speak your message now</div>
+      )}
       <div className="flex gap-2 border-t border-border p-3">
         <input
           ref={inputRef}
@@ -103,7 +166,32 @@ export function DemoChat({ starter }: { starter: string }) {
           placeholder="Message as customer…"
         />
         <button
-          onClick={send}
+          onClick={toggleListen}
+          disabled={!voiceSupported || speaking || busy}
+          aria-label={listening ? "Stop listening" : "Talk: speak your message"}
+          aria-pressed={listening}
+          title={voiceSupported ? "Talk: speak your message" : "Voice input is not supported in this browser"}
+          className={`flex items-center rounded-xl border px-3 py-2 disabled:opacity-50 ${listening ? "border-danger bg-danger/10 text-danger" : "border-border text-fg"}`}
+        >
+          {listening ? <MicOff size={16} /> : <Mic size={16} />}
+        </button>
+        <button
+          onClick={() => {
+            const next = !speakReplies;
+            setSpeakReplies(next);
+            speakRepliesRef.current = next;
+            if (!next) { try { window.speechSynthesis?.cancel(); } catch {} setSpeaking(false); }
+          }}
+          disabled={!speechSupported}
+          aria-label="Read replies aloud"
+          aria-pressed={speakReplies}
+          title={speechSupported ? "Read replies aloud" : "Speech output is not supported in this browser"}
+          className={`flex items-center rounded-xl border px-3 py-2 disabled:opacity-50 ${speakReplies ? "border-primary text-primary" : "border-border text-fg"}`}
+        >
+          {speakReplies ? <Volume2 size={16} /> : <VolumeX size={16} />}
+        </button>
+        <button
+          onClick={() => send()}
           disabled={busy}
           aria-label="Send message"
           className="flex items-center rounded-xl bg-primary px-3 py-2 text-primary-fg shadow-glow disabled:opacity-50"
