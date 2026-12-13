@@ -6,7 +6,7 @@ import { DataSource } from "typeorm";
 import { OrderWorkflowService } from "./order-workflow.service";
 import { WebhookEvent } from "../database/entities/webhook-event.entity";
 import { Product } from "../database/entities/product.entity";
-import { demoPayloads, demoPushMessage, demoReplyFor, demoConversationId } from "../webhooks/demo-store";
+import { demoPayloads, demoPushMessage, demoReplyFor, demoConversationId, demoMessages } from "../webhooks/demo-store";
 
 @Controller("api/orders")
 export class OrdersController {
@@ -72,6 +72,12 @@ export class OrdersController {
           { error: "demo_payload_not_found", id },
           HttpStatus.NOT_FOUND,
         );
+      }
+      // Ingest already auto-replied for Meta-originated messages.
+      if (payload.replied) {
+        const thread = demoMessages.get(demoConversationId(payload.from, payload.to)) ?? [];
+        const lastOutbound = [...thread].reverse().find((m) => m.direction === "outbound");
+        return { ok: true, demo: true, reply: lastOutbound?.body ?? demoReplyFor(payload.text) };
       }
       const reply = demoReplyFor(payload.text);
       demoPushMessage(demoConversationId(payload.from, payload.to), {

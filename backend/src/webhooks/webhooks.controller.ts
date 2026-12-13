@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Query, HttpStatus, HttpException, Inject } from "@nestjs/common";
+import { Body, Controller, Get, Logger, Post, Query, HttpStatus, HttpException, Inject } from "@nestjs/common";
 import { DataSource } from "typeorm";
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { WebhookEvent } from "../database/entities/webhook-event.entity";
@@ -10,7 +10,8 @@ import {
   WhatsAppMessageStatus,
   validateWhatsAppPayload,
 } from "./webhooks.dto";
-import { demoPayloads, demoPushMessage, demoConversationId } from "./demo-store";
+import { demoPayloads, demoPushMessage, demoConversationId, demoReplyFor, demoMessages } from "./demo-store";
+import { WhatsAppClient, whatsappConfigFromEnv } from "../whatsapp/whatsapp.client";
 
 /**
  * Inbound WhatsApp webhook endpoint consumed by the mock gateway UI.
@@ -66,6 +67,7 @@ function normalizeMetaPayload(body: unknown): Record<string, unknown> | "STATUS"
 
 @Controller("webhooks")
 export class WebhooksController {
+  private readonly logger = new Logger(WebhooksController.name);
   constructor(
     @Inject(getDataSourceToken()) private readonly ds: DataSource,
     @Inject(OrderWorkflowService) private readonly workflow?: OrderWorkflowService,
@@ -117,6 +119,31 @@ export class WebhooksController {
         body: payload.text,
         createdAt: new Date().toISOString(),
       });
+      // Real WhatsApp path: nobody polls /process for Meta-originated
+      // messages, so answer here and send the reply back via the Cloud
+      // API when configured. Internal /try demo traffic (to="demo")
+      // keeps the explicit frontend-driven process flow untouched.
+      if (payload.to !== "demo") {
+        const reply = demoReplyFor(payload.text);
+        demoPushMessage(conversationId, {
+          direction: "outbound",
+          body: reply,
+          createdAt: new Date().toISOString(),
+        });
+        const stored = demoPayloads.get(payload.id);
+        if (stored) stored.replied = true;
+        const cfg = whatsappConfigFromEnv();
+        if (cfg) {
+          try {
+            const sent = await new WhatsAppClient(cfg).sendText(payload.from, reply);
+            if (!sent.ok) {
+              this.logger.warn(`WhatsApp reply to ${payload.from} failed: ${sent.error ?? "unknown"}`);
+            }
+          } catch (err) {
+            this.logger.warn(`WhatsApp reply send threw: ${(err as Error).message}`);
+          }
+        }
+      }
       return {
         status: "accepted",
         webhookEventId: payload.id,

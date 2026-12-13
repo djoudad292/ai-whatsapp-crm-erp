@@ -12,6 +12,8 @@ export interface DemoPayload {
   from: string;
   to: string;
   text: string;
+  /** True when ingest already auto-replied (real WhatsApp path). */
+  replied?: boolean;
 }
 
 export interface DemoMessage {
