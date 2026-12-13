@@ -30,9 +30,10 @@ export const ENTITIES = [
 const entities = ENTITIES;
 
 function databaseConfig(configService: ConfigService) {
+  const databaseUrl = configService.get<string>("DATABASE_URL");
   return {
     type: "postgres" as const,
-    url: configService.get<string>("DATABASE_URL"),
+    url: databaseUrl,
     entities: ENTITIES,
     synchronize: configService.get<string>("DB_SYNCHRONIZE") !== "false" && configService.get<string>("NODE_ENV") !== "production",
     migrations: [__dirname + "/migrations/*.js"],
@@ -44,7 +45,12 @@ function databaseConfig(configService: ConfigService) {
     // would otherwise block route registration. The DataSource stays
     // uninitialized; database endpoints fail gracefully, non-database endpoints
     // (e.g. /api/health) work immediately.
-    manualInitialization: true,
+    // With a DATABASE_URL provisioned we WANT the DataSource initialized
+    // during app.init() (retry a couple of times for serverless cold
+    // starts); without one, stay uninitialized so demo mode engages.
+    manualInitialization: !databaseUrl,
+    retryAttempts: databaseUrl ? 2 : 0,
+    retryDelay: 1500,
     ssl:
       configService.get<string>("DATABASE_SSL") === "true"
         ? { rejectUnauthorized: false }
