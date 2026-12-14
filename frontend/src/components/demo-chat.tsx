@@ -154,7 +154,7 @@ export function DemoChat({ starter }: { starter: string }) {
         {busy && <div className="self-start animate-pulse rounded-2xl bg-surface-alt px-3 py-2 text-sm text-fg-muted">…</div>}
       </div>
       {listening && (
-        <div className="border-t border-border px-3 pt-2 text-xs text-danger" role="status">🎤 Listening… speak your message now</div>
+        <div className="flex items-center gap-1.5 border-t border-border px-3 pt-2 text-xs text-danger" role="status"><Mic size={13} aria-hidden="true" />Listening… speak your message now</div>
       )}
       <div className="flex gap-2 border-t border-border p-3">
         <input
