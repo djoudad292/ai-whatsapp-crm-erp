@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Param, Post, HttpException, HttpStatus } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, HttpException, HttpStatus, UseGuards } from "@nestjs/common";
+import { AuthGuard } from "../auth/auth.guard";
 import { Inject } from "@nestjs/common";
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
@@ -92,6 +93,7 @@ export class OrdersController {
   }
 
   @Get("webhooks/pending")
+  @UseGuards(AuthGuard)
   async listPendingWebhooks() {
     const repo = this.ds.getRepository(WebhookEvent);
     const events = await repo.find({

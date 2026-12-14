@@ -12,6 +12,7 @@ import { Order } from "../database/entities/order.entity";
 import { OrderItem } from "../database/entities/order-item.entity";
 import { Product } from "../database/entities/product.entity";
 import { AiModule } from "../ai/ai.module";
+import { AuthModule } from "../auth/auth.module";
 import { AiOrchestratorService } from "../ai/ai.orchestrator.service";
 import { ToolsRegistry } from "../ai/tools.registry";
 import { DataSource } from "typeorm";
@@ -31,6 +32,7 @@ import { getDataSourceToken } from "@nestjs/typeorm";
       Product,
     ]),
     AiModule,
+    AuthModule,
   ],
   controllers: [OrdersController],
   providers: [

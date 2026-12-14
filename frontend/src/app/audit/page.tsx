@@ -1,14 +1,9 @@
-import Link from "next/link";
+"use client";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-export default function Audit() {
-  return (
-    <main className="min-h-screen p-8 font-sans">
-      <h1 className="text-2xl font-bold mb-4">Audit Log</h1>
-      <p className="text-gray-600 mb-8">Audit page — prop renderer placeholder</p>
-      <nav className="flex gap-4">
-        <Link href="/approvals" className="text-blue-600 hover:underline">← Approvals</Link>
-        <Link href="/health" className="text-blue-600 hover:underline">Health →</Link>
-      </nav>
-    </main>
-  );
+export default function AuditRedirect() {
+  const router = useRouter();
+  useEffect(() => { router.replace("/dashboard/audit"); }, [router]);
+  return <p className="p-6 text-sm text-fg-muted">Redirecting to Audit…</p>;
 }

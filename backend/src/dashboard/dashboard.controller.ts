@@ -1,4 +1,5 @@
-import { Body, Controller, Get, HttpException, HttpStatus, Inject, Param, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, HttpException, HttpStatus, Inject, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { AuthGuard } from "../auth/auth.guard";
 import { DataSource } from "typeorm";
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { Order } from "../database/entities/order.entity";
@@ -11,13 +12,11 @@ import { ApprovalRequest } from "../database/entities/approval-request.entity";
 import { demoMessages } from "../webhooks/demo-store";
 
 /**
- * Read-only dashboard API + approval actions.
- *
- * Demo-grade: no auth gate (the dashboard login is presentational; the HMAC
- * AuthGuard from Phase 9 can be layered on these routes later). All reads
- * are capped and ordered newest-first.
+ * Dashboard API + approval/order actions. Authenticated with the HMAC
+ * AuthGuard (frontend login issues the token; reads are capped newest-first).
  */
 @Controller("api")
+@UseGuards(AuthGuard)
 export class DashboardController {
   constructor(@Inject(getDataSourceToken()) private readonly ds: DataSource) {}
 
@@ -115,6 +114,58 @@ export class DashboardController {
   @Post("approvals/:id/reject")
   async reject(@Param("id") id: string, @Body() body: any = {}) {
     return this.decide(id, "rejected", body?.decidedBy ?? "dashboard");
+  }
+
+  private static ORDER_TRANSITIONS: Record<string, string[]> = {
+    pending: ["confirmed", "cancelled"],
+    confirmed: ["synced_to_odoo", "cancelled"],
+    synced_to_odoo: ["fulfilled"],
+    fulfilled: [],
+    cancelled: [],
+  };
+
+  /** Advance an order through its lifecycle; cancelling restocks items. */
+  @Patch("orders/:id/status")
+  async updateOrderStatus(@Param("id") id: string, @Body() body: any = {}) {
+    const target = String(body?.status || "").toLowerCase();
+    const orderRepo = this.ds.getRepository(Order);
+    const order: any = await orderRepo.findOne({ where: { id } });
+    if (!order) throw new HttpException({ error: "not_found" }, HttpStatus.NOT_FOUND);
+    const allowed = DashboardController.ORDER_TRANSITIONS[order.status] ?? [];
+    if (!allowed.includes(target)) {
+      throw new HttpException(
+        { error: "invalid_transition", from: order.status, to: target, allowed },
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    const previous = order.status;
+    await this.ds.transaction(async (manager) => {
+      if (target === "cancelled" && (previous === "pending" || previous === "confirmed")) {
+        const productRepo = manager.getRepository(Product);
+        for (const item of order.items ?? []) {
+          const product: any = await productRepo.findOne({ where: { id: item.productId } });
+          if (product) {
+            product.stockQuantity = Number(product.stockQuantity) + Number(item.quantity);
+            await productRepo.save(product);
+          }
+        }
+      }
+      order.status = target;
+      await manager.getRepository(Order).save(order);
+    });
+    await this.ds.getRepository(AuditLog).save(
+      this.ds.getRepository(AuditLog).create({
+        action: "update",
+        entity: "order",
+        entityId: id,
+        actor: body?.decidedBy ?? "dashboard",
+        before: { status: previous } as any,
+        after: { status: target } as any,
+        correlationId: null,
+        note: target === "cancelled" ? "cancelled via dashboard (stock restored)" : null,
+      } as any),
+    );
+    return { ...order, status: target };
   }
 
   private async decide(id: string, status: "approved" | "rejected", decidedBy: string) {

@@ -1,14 +1,9 @@
-import Link from "next/link";
+"use client";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-export default function Orders() {
-  return (
-    <main className="min-h-screen p-8 font-sans">
-      <h1 className="text-2xl font-bold mb-4">Orders</h1>
-      <p className="text-gray-600 mb-8">Orders page — prop renderer placeholder</p>
-      <nav className="flex gap-4">
-        <Link href="/dashboard" className="text-blue-600 hover:underline">← Dashboard</Link>
-        <Link href="/approvals" className="text-blue-600 hover:underline">Approvals →</Link>
-      </nav>
-    </main>
-  );
+export default function OrdersRedirect() {
+  const router = useRouter();
+  useEffect(() => { router.replace("/dashboard/orders"); }, [router]);
+  return <p className="p-6 text-sm text-fg-muted">Redirecting to Orders…</p>;
 }

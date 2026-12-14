@@ -8,9 +8,10 @@ import { Customer } from "../database/entities/customer.entity";
 import { Product } from "../database/entities/product.entity";
 import { AuditLog } from "../database/entities/audit-log.entity";
 import { ApprovalRequest } from "../database/entities/approval-request.entity";
+import { AuthModule } from "../auth/auth.module";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Order, Conversation, Message, Customer, Product, AuditLog, ApprovalRequest])],
+  imports: [AuthModule, TypeOrmModule.forFeature([Order, Conversation, Message, Customer, Product, AuditLog, ApprovalRequest])],
   controllers: [DashboardController],
 })
 export class DashboardModule {}

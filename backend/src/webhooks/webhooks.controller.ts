@@ -231,6 +231,18 @@ export class WebhooksController {
       };
     });
 
+    // DB mode must answer real Meta traffic itself: nobody polls /process
+    // for Meta-originated messages (the /try demo does, hence to!=="demo").
+    // Process + reply inline like the Telegram branch; failures are logged,
+    // never fail the webhook (Meta retries would only duplicate-check).
+    if (!result.deduplicated && payload.to !== "demo" && this.workflow && result.webhookEventId) {
+      try {
+        await this.workflow.processPendingWebhook(result.webhookEventId);
+      } catch (err: any) {
+        this.logger.warn(`WhatsApp auto-process failed for ${result.webhookEventId}: ${err.message}`);
+      }
+    }
+
     return { status: "ok", ...result };
     } catch (err: any) {
       // Non-fatal: acknowledge the webhook even if persistence fails.
