@@ -162,7 +162,7 @@ export function DemoChat({ starter }: { starter: string }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && send()}
-          className="flex-1 rounded-xl border border-border bg-bg px-3 py-2 text-sm text-fg outline-none placeholder:text-fg-muted focus:border-primary"
+          className="min-w-0 flex-1 rounded-xl border border-border bg-bg px-3 py-2 text-sm text-fg outline-none placeholder:text-fg-muted focus:border-primary"
           placeholder="Message as customer…"
         />
         <button
@@ -171,7 +171,7 @@ export function DemoChat({ starter }: { starter: string }) {
           aria-label={listening ? "Stop listening" : "Talk: speak your message"}
           aria-pressed={listening}
           title={voiceSupported ? "Talk: speak your message" : "Voice input is not supported in this browser"}
-          className={`flex items-center rounded-xl border px-3 py-2 disabled:opacity-50 ${listening ? "border-danger bg-danger/10 text-danger" : "border-border text-fg"}`}
+          className={`flex shrink-0 items-center rounded-xl border px-3 py-2 disabled:opacity-50 ${listening ? "border-danger bg-danger/10 text-danger" : "border-border text-fg"}`}
         >
           {listening ? <MicOff size={16} /> : <Mic size={16} />}
         </button>
@@ -186,7 +186,7 @@ export function DemoChat({ starter }: { starter: string }) {
           aria-label="Read replies aloud"
           aria-pressed={speakReplies}
           title={speechSupported ? "Read replies aloud" : "Speech output is not supported in this browser"}
-          className={`flex items-center rounded-xl border px-3 py-2 disabled:opacity-50 ${speakReplies ? "border-primary text-primary" : "border-border text-fg"}`}
+          className={`flex shrink-0 items-center rounded-xl border px-3 py-2 disabled:opacity-50 ${speakReplies ? "border-primary text-primary" : "border-border text-fg"}`}
         >
           {speakReplies ? <Volume2 size={16} /> : <VolumeX size={16} />}
         </button>
@@ -194,7 +194,7 @@ export function DemoChat({ starter }: { starter: string }) {
           onClick={() => send()}
           disabled={busy}
           aria-label="Send message"
-          className="flex items-center rounded-xl bg-primary px-3 py-2 text-primary-fg shadow-glow disabled:opacity-50"
+          className="flex shrink-0 items-center rounded-xl bg-primary px-3 py-2 text-primary-fg shadow-glow disabled:opacity-50"
         >
           <SendHorizontal size={16} />
         </button>

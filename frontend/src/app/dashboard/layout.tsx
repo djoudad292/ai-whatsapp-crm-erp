@@ -111,11 +111,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       <div className="min-w-0 flex-1">
         {/* Mobile top bar */}
-        <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-surface px-3 py-2.5 lg:hidden">
-          <button onClick={() => setOpen(true)} aria-label="Open menu" className="rounded p-1.5 text-fg-secondary hover:bg-surface-hover hover:text-fg">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-surface px-3 lg:hidden">
+          <button onClick={() => setOpen(true)} aria-label="Open menu" className="flex h-10 w-10 shrink-0 items-center justify-center rounded p-1.5 text-fg-secondary hover:bg-surface-hover hover:text-fg">
             <Menu size={20} />
           </button>
-          <span className="truncate text-sm font-bold">WhatsApp CRM</span>
+          <span className="truncate whitespace-nowrap text-sm font-bold">WhatsApp CRM</span>
         </header>
         <main className="p-3 sm:p-6">{children}</main>
       </div>

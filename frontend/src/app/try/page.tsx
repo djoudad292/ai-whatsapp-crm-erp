@@ -15,32 +15,32 @@ export default function TryPage() {
   return (
     <div className="pub min-h-screen">
       <header className="sticky top-0 z-40 border-b border-[var(--pub-line)] bg-[var(--pub-bg)]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex items-baseline gap-2.5">
-            <span className="text-[15px] font-semibold tracking-tight text-[var(--pub-ink)]">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex shrink-0 items-baseline gap-2.5">
+            <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-[var(--pub-ink)]">
               WhatsApp CRM
             </span>
-            <span className="hidden text-[11px] text-[var(--pub-ink-3)] sm:inline">
+            <span className="hidden whitespace-nowrap text-[11px] text-[var(--pub-ink-3)] sm:inline">
               AI · CRM · ERP
             </span>
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <Link
               href="/"
-              className="px-2 py-2 text-[13px] text-[var(--pub-ink-2)] hover:text-[var(--pub-ink)]"
+              className="whitespace-nowrap px-2 py-2 text-[13px] text-[var(--pub-ink-2)] hover:text-[var(--pub-ink)]"
             >
               Home
             </Link>
             <Link
               href="/try"
               aria-current="page"
-              className="rounded-md bg-[var(--pub-ink)] px-3 py-2 text-[13px] font-medium text-[var(--pub-panel)]"
+              className="whitespace-nowrap rounded-md bg-[var(--pub-ink)] px-3 py-2 text-[13px] font-medium text-[var(--pub-panel)]"
             >
               Try it
             </Link>
             <Link
               href="/login"
-              className="rounded-md px-2 py-2 text-[13px] text-[var(--pub-ink-2)] hover:text-[var(--pub-ink)]"
+              className="hidden whitespace-nowrap rounded-md border border-[var(--pub-line-strong)] px-3 py-2 text-[13px] font-medium text-[var(--pub-ink)] hover:bg-[var(--pub-panel)] sm:inline-block"
             >
               Log in
             </Link>
@@ -54,7 +54,7 @@ export default function TryPage() {
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--pub-accent)]">
               Live demo · no account needed
             </p>
-            <h1 className="mt-3 text-[28px] font-semibold leading-[1.15] tracking-tight text-[var(--pub-ink)] sm:text-[40px]">
+            <h1 className="mt-3 font-display text-[28px] font-semibold leading-[1.15] tracking-tight text-[var(--pub-ink)] sm:text-[40px]">
               Talk to the agent. No signup, no card.
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[var(--pub-ink-2)]">
