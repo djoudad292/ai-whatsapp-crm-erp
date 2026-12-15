@@ -37,7 +37,14 @@ export default function ConversationsPage() {
               {msgs.map((m) => (
                 <div key={m.id} className={`max-w-[85%] rounded p-2 text-sm ${m.direction === "inbound" ? "bg-surface-alt self-start" : "bg-primary-soft self-end"}`}>
                   {m.body}
-                  <div className="text-[10px] text-fg-muted">{m.status}</div>
+                  <div className="text-[10px] text-fg-muted">
+                    {m.status}
+                    {m.deliveryAttempts > 0 ? ` · attempts ${m.deliveryAttempts}` : ""}
+                    {m.nextAttemptAt ? ` · retry ${new Date(m.nextAttemptAt).toLocaleTimeString()}` : ""}
+                  </div>
+                  {m.deliveryError && (
+                    <div className="mt-1 rounded bg-red-50 px-2 py-1 text-[11px] text-red-700">Delivery error: {m.deliveryError}</div>
+                  )}
                 </div>
               ))}
             </div>
