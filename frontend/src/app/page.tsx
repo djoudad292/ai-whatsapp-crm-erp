@@ -1,50 +1,38 @@
 import Link from "next/link";
-
-/* Read ticks shown on outgoing bubbles in the Telegram mock below. */
-function ReadTicks() {
-  return (
-    <svg
-      width="17"
-      height="11"
-      viewBox="0 0 18 12"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <path
-        d="M1.5 6.5 4.5 9.5 10 3.5"
-        stroke="#229ed9"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M7.5 6.5 10.5 9.5 16 3.5"
-        stroke="#229ed9"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+import {
+  Check,
+  CheckCheck,
+  MessagesSquare,
+  MoreVertical,
+  Package,
+  Paperclip,
+  Phone,
+  SendHorizontal,
+  ShieldCheck,
+} from "lucide-react";
 
 const FEATURES = [
   {
-    n: "01",
+    icon: MessagesSquare,
     title: "Conversations",
     body: "Every Telegram thread, its messages and the customer behind it, in one place.",
   },
   {
-    n: "02",
+    icon: Package,
     title: "Orders",
     body: "Orders created from chat, with stock checks, totals and Odoo sync status.",
   },
   {
-    n: "03",
+    icon: ShieldCheck,
     title: "Approvals",
     body: "High-value or risky actions wait for a human sign-off before anything ships.",
   },
+];
+
+const HIGHLIGHTS = [
+  "Live Telegram bot channel",
+  "AI order + inquiry workflow",
+  "Human approvals & audit log",
 ];
 
 export default function Home() {
@@ -83,18 +71,16 @@ export default function Home() {
           <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-10">
             {/* Editorial copy column */}
             <div className="lg:col-span-6 lg:pt-6">
-              <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--pub-ink-2)]">
-                <span className="h-px w-8 bg-[var(--pub-accent)]" aria-hidden="true" />
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--pub-ink-2)]">
                 Telegram · CRM · ERP
               </p>
               <h1 className="mt-4 font-display text-[38px] font-semibold leading-[1.08] tracking-tight text-[var(--pub-ink)] sm:text-[54px]">
                 Turn Telegram messages into orders, customers and ERP records.
               </h1>
               <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-[var(--pub-ink-2)]">
-                An AI agent reads every inbound message, checks inventory, creates
-                CRM orders, captures leads and hands the conversation to a human
-                when it needs judgement. One dashboard for conversations, orders,
-                approvals and audit.
+                An AI agent on Telegram checks live stock, creates real orders
+                and captures leads. Tricky cases go to a human, with approvals
+                and audit logged.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -102,7 +88,7 @@ export default function Home() {
                   href="/try"
                   className="inline-flex items-center justify-center rounded-md bg-[var(--pub-accent)] px-5 py-3 text-[15px] font-medium text-white hover:bg-[var(--pub-accent-dark)]"
                 >
-                  Try the demo — no signup
+                  Try the demo. No signup needed.
                 </Link>
                 <Link
                   href="/login"
@@ -121,28 +107,16 @@ export default function Home() {
               </div>
 
               <ul className="mt-9 space-y-2.5 text-[13.5px] text-[var(--pub-ink-2)]">
-                <li className="flex items-center gap-2.5">
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
-                    <path d="M2.5 8.5 6 12 13.5 4" stroke="#229ed9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  Live Telegram bot channel
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
-                    <path d="M2.5 8.5 6 12 13.5 4" stroke="#229ed9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  AI order + inquiry workflow
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
-                    <path d="M2.5 8.5 6 12 13.5 4" stroke="#229ed9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  Human approvals &amp; audit log
-                </li>
+                {HIGHLIGHTS.map((item) => (
+                  <li key={item} className="flex items-center gap-2.5">
+                    <Check size={15} aria-hidden="true" className="shrink-0 text-[#229ed9]" />
+                    {item}
+                  </li>
+                ))}
               </ul>
             </div>
 
-            {/* Telegram window mock — illustrative UI built from divs */}
+            {/* Telegram window mock: illustrative UI built from divs */}
             <div className="lg:col-span-6">
               <div
                 className="overflow-hidden rounded-[18px] border border-[var(--pub-line-strong)] bg-white"
@@ -158,14 +132,8 @@ export default function Home() {
                     </p>
                     <p className="text-[12px] leading-tight text-[var(--pub-ink-3)]">bot</p>
                   </div>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-[var(--pub-ink-3)]">
-                    <path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-                  </svg>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="shrink-0 text-[var(--pub-ink-3)]">
-                    <circle cx="12" cy="5" r="1.8" />
-                    <circle cx="12" cy="12" r="1.8" />
-                    <circle cx="12" cy="19" r="1.8" />
-                  </svg>
+                  <Phone size={18} aria-hidden="true" className="shrink-0 text-[var(--pub-ink-3)]" />
+                  <MoreVertical size={18} aria-hidden="true" className="shrink-0 text-[var(--pub-ink-3)]" />
                 </div>
 
                 {/* Wallpaper + bubbles */}
@@ -179,7 +147,8 @@ export default function Home() {
                   <div className="ml-auto max-w-[82%] w-fit rounded-[14px] rounded-br-[4px] bg-[#effdde] px-3 py-2">
                     <p className="text-[14px] leading-snug text-[#17301f]">I want 2x Product A</p>
                     <p className="mt-1 flex items-center justify-end gap-1 text-[11px] text-[var(--pub-ink-3)]">
-                      09:41 <ReadTicks />
+                      09:41
+                      <CheckCheck size={16} aria-hidden="true" className="shrink-0 text-[#229ed9]" />
                     </p>
                   </div>
 
@@ -202,45 +171,41 @@ export default function Home() {
                 <div className="flex items-center gap-2.5 border-t border-[var(--pub-line)] bg-white px-3 py-3">
                   <div className="flex min-w-0 flex-1 items-center justify-between rounded-full border border-[var(--pub-line)] bg-[var(--pub-bg)] px-4 py-2.5">
                     <span className="truncate text-[13.5px] text-[var(--pub-ink-3)]">Message</span>
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-[var(--pub-ink-3)]">
-                      <path d="m21 12-9.5 9.5a5.2 5.2 0 0 1-7.4-7.4L15 3.2a3.7 3.7 0 0 1 5.2 5.2l-9.9 9.9a2.1 2.1 0 0 1-3-3l8.5-8.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
+                    <Paperclip size={17} aria-hidden="true" className="shrink-0 text-[var(--pub-ink-3)]" />
                   </div>
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--pub-accent)]" aria-hidden="true">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-                      <path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8 21 3Z" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
+                    <SendHorizontal size={17} className="text-white" />
                   </span>
                 </div>
               </div>
               <p className="mt-3 text-[12px] leading-relaxed text-[var(--pub-ink-3)]">
-                Illustration of a chat with @DjaouadcrmBot. The live agent works the
-                same way in the demo.
+                Example chat with @DjaouadcrmBot.
               </p>
             </div>
           </div>
         </section>
 
-        {/* Numbered feature rows */}
+        {/* Feature rows */}
         <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20">
           <h2 className="font-display text-[24px] font-semibold tracking-tight text-[var(--pub-ink)] sm:text-[28px]">
             One workspace, from first message to signed-off order
           </h2>
           <ol className="mt-6">
-            {FEATURES.map((f, i) => (
-              <li
-                key={f.n}
-                className={`grid gap-2 border-t border-[var(--pub-line)] py-6 sm:grid-cols-[64px_240px_1fr] sm:gap-6 ${
-                  i === FEATURES.length - 1 ? "border-b" : ""
-                }`}
-              >
-                <span className="font-display text-[22px] font-semibold leading-none text-[var(--pub-accent)]">
-                  {f.n}
-                </span>
-                <h3 className="text-[17px] font-semibold text-[var(--pub-ink)]">{f.title}</h3>
-                <p className="max-w-xl text-[15px] leading-relaxed text-[var(--pub-ink-2)]">{f.body}</p>
-              </li>
-            ))}
+            {FEATURES.map((f, i) => {
+              const Icon = f.icon;
+              return (
+                <li
+                  key={f.title}
+                  className={`grid gap-2 border-t border-[var(--pub-line)] py-6 sm:grid-cols-[48px_240px_1fr] sm:gap-6 ${
+                    i === FEATURES.length - 1 ? "border-b" : ""
+                  }`}
+                >
+                  <Icon size={22} aria-hidden="true" className="text-[var(--pub-accent)]" />
+                  <h3 className="text-[17px] font-semibold text-[var(--pub-ink)]">{f.title}</h3>
+                  <p className="max-w-xl text-[15px] leading-relaxed text-[var(--pub-ink-2)]">{f.body}</p>
+                </li>
+              );
+            })}
           </ol>
         </section>
       </main>

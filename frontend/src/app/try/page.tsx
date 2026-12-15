@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { DemoChat } from "@/components/demo-chat";
 
 const tryThese = [
@@ -52,15 +53,14 @@ export default function TryPage() {
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,44rem)] lg:gap-14">
           <div className="lg:pr-2">
-            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--pub-ink-2)]">
-              <span className="h-px w-8 bg-[var(--pub-accent)]" aria-hidden="true" />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--pub-ink-2)]">
               Live demo · no account needed
             </p>
             <h1 className="mt-3 font-display text-[28px] font-semibold leading-[1.15] tracking-tight text-[var(--pub-ink)] sm:text-[40px]">
               Talk to the agent. No signup, no card.
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[var(--pub-ink-2)]">
-              This is the live CRM agent — the same workflow runs on Telegram
+              This is the live CRM agent. The same workflow runs on Telegram
               at @DjaouadcrmBot. It checks stock, creates real orders, captures
               leads and hands the conversation to a person when it needs
               judgement. Try it here in the browser, then message the bot.
@@ -71,7 +71,7 @@ export default function TryPage() {
                 href="#chat"
                 className="inline-flex items-center justify-center rounded-md bg-[var(--pub-accent)] px-4 py-2.5 text-[14px] font-medium text-white hover:bg-[var(--pub-accent-dark)]"
               >
-                Try it now — no signup
+                Try it now. No signup needed.
               </Link>
               <Link
                 href="/"
@@ -111,9 +111,7 @@ export default function TryPage() {
                     <span className="flex-1 text-[14.5px] text-[var(--pub-ink)] group-hover:underline group-hover:decoration-[var(--pub-accent)] group-hover:underline-offset-4">
                       &ldquo;{t}&rdquo;
                     </span>
-                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0 self-center text-[var(--pub-ink-3)] group-hover:text-[var(--pub-accent-dark)]">
-                      <path d="M3 8h9.5M9 3.5 13.5 8 9 12.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
+                    <ArrowRight size={15} aria-hidden="true" className="shrink-0 self-center text-[var(--pub-ink-3)] group-hover:text-[var(--pub-accent-dark)]" />
                   </button>
                 </li>
               ))}
@@ -123,7 +121,7 @@ export default function TryPage() {
           <div id="chat" className="scroll-mt-20 lg:pt-4">
             <DemoChat starter={starter} />
             <p className="mt-2.5 text-[11.5px] leading-relaxed text-[var(--pub-ink-3)]">
-              Live demo — replies come from the same agent behind @DjaouadcrmBot on
+              Live demo. Replies come from the same agent behind @DjaouadcrmBot on
               Telegram.
             </p>
           </div>

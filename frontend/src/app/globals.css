@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /*
- * Design tokens — generated from @supportai/ui (packages/ui/src/tokens.ts).
+ * Design tokens: generated from @supportai/ui (packages/ui/src/tokens.ts).
  * Dark is the default theme; light activates via [data-theme="light"].
  */
 :root {
@@ -103,7 +103,7 @@
 }
 
 /*
- * Public surface (.pub) — Telegram-native paper/ink palette for the marketing
+ * Public surface (.pub): Telegram-native paper/ink palette for the marketing
  * page and the no-login demo, deliberately different from the dark product
  * dashboard. Solid colors only: warm paper background, deep navy ink,
  * Telegram sky blue as the single accent.
@@ -133,7 +133,7 @@
 }
 
 /*
- * Telegram wallpaper texture — a flat blue-grey field with a sparse dot
+ * Telegram wallpaper texture: a flat blue-grey field with a sparse dot
  * pattern (inline SVG tiles, no shading). Used behind chat bubbles in the
  * landing mock and the live demo.
  */

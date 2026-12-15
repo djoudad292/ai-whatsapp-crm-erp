@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { apiFetch, API_BASE } from "@/lib/api";
-import { Mic, MicOff, SendHorizontal, Volume2, VolumeX } from "lucide-react";
+import { CheckCheck, Mic, MicOff, MoreVertical, Phone, SendHorizontal, Volume2, VolumeX } from "lucide-react";
 
 function uuid() {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
@@ -35,21 +35,11 @@ function nowTime() {
   return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
-/* Double read ticks shown on outgoing (customer) bubbles. */
-function ReadTicks() {
-  return (
-    <svg width="17" height="11" viewBox="0 0 18 12" fill="none" aria-hidden="true" className="shrink-0">
-      <path d="M1.5 6.5 4.5 9.5 10 3.5" stroke="#229ed9" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M7.5 6.5 10.5 9.5 16 3.5" stroke="#229ed9" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 export function DemoChat({ starter }: { starter: string }) {
   const [text, setText] = useState(starter);
   const inputRef = useRef<HTMLInputElement>(null);
   const [log, setLog] = useState<Bubble[]>([
-    { id: "welcome", role: "assistant", text: "Hi! I'm the shop assistant. Ask about stock or order something — try “I want 2x Product A”." },
+    { id: "welcome", role: "assistant", text: "Hi! I'm the shop assistant. Ask about stock or order something. Try “I want 2x Product A”." },
   ]);
   const [busy, setBusy] = useState(false);
   // Voice mode (same model as the Receptionist demo's Talk): mic dictates
@@ -140,7 +130,7 @@ export function DemoChat({ starter }: { starter: string }) {
       // Read back the assistant's actual reply from the thread.
       const msgs: any[] = await apiFetch(`/api/conversations/${created.conversationId}/messages`);
       const replies = msgs.filter((m) => m.direction === "outbound").map((m) => m.body);
-      const reply = replies[replies.length - 1] ?? "Done — but I couldn't find a reply in the thread.";
+      const reply = replies[replies.length - 1] ?? "Done, but I couldn't find a reply in the thread.";
       setLog((l) => [...l, { id: `${id}-a`, role: "assistant", text: reply, time: nowTime() }]);
       if (speakRepliesRef.current) speak(reply);
     } catch (e: any) {
@@ -161,14 +151,8 @@ export function DemoChat({ starter }: { starter: string }) {
             {busy ? "typing…" : "bot"}
           </p>
         </div>
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-[var(--pub-ink-3)]">
-          <path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-        </svg>
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="shrink-0 text-[var(--pub-ink-3)]">
-          <circle cx="12" cy="5" r="1.8" />
-          <circle cx="12" cy="12" r="1.8" />
-          <circle cx="12" cy="19" r="1.8" />
-        </svg>
+        <Phone size={17} aria-hidden="true" className="shrink-0 text-[var(--pub-ink-3)]" />
+        <MoreVertical size={17} aria-hidden="true" className="shrink-0 text-[var(--pub-ink-3)]" />
       </div>
 
       {/* Wallpaper + bubbles */}
@@ -188,7 +172,7 @@ export function DemoChat({ starter }: { starter: string }) {
             {m.time && m.role !== "error" && (
               <span className="mt-1 flex items-center justify-end gap-1 text-[10.5px] leading-none text-[var(--pub-ink-3)]">
                 {m.time}
-                {m.role === "user" && <ReadTicks />}
+                {m.role === "user" && <CheckCheck size={15} aria-hidden="true" className="shrink-0 text-[#229ed9]" />}
               </span>
             )}
           </div>
