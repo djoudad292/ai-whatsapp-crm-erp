@@ -62,7 +62,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               aria-current={active ? "page" : undefined}
               className={`flex items-center gap-2 rounded-xl px-2.5 py-2 text-[13px] transition-colors ${
                 active
-                  ? "bg-primary-soft font-semibold text-fg shadow-card"
+                  ? "bg-[#0f2b46] font-semibold text-white"
                   : "text-fg-secondary hover:bg-surface-hover hover:text-fg"
               }`}
             >

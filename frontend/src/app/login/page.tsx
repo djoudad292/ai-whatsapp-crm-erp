@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
-import { MessageSquare } from "lucide-react";
 
 export default function Login() {
   const router = useRouter();
@@ -40,10 +39,8 @@ export default function Login() {
     <div className="pub flex min-h-screen items-center justify-center px-6">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--pub-accent)]">
-            <MessageSquare className="h-8 w-8 text-[var(--pub-panel)]" />
-          </div>
-          <h1 className="text-2xl font-bold text-[var(--pub-ink)]">Sign in</h1>
+          <img src="/logo.png" alt="" className="mx-auto mb-4 h-14 w-14 rounded-[16px]" />
+          <h1 className="font-display text-[30px] font-semibold tracking-tight text-[var(--pub-ink)]">Sign in</h1>
           <p className="mt-2 text-sm text-[var(--pub-ink-2)]">
             Welcome back to the Telegram CRM dashboard
           </p>
@@ -83,7 +80,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-md bg-[var(--pub-ink)] py-2.5 text-[14px] font-medium text-[var(--pub-panel)] hover:bg-[#2e2c28] disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-md bg-[var(--pub-accent)] py-2.5 text-[14px] font-medium text-white hover:bg-[var(--pub-accent-dark)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? "Signing in…" : "Sign in"}
           </button>

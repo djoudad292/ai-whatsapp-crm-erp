@@ -20,8 +20,6 @@
   --primary-strong: #6063ee;
   --primary-soft: rgba(129, 140, 248, 0.14);
   --primary-fg: #0b1120;
-  --gradient-from: #6063ee;
-  --gradient-to: #7d55f3;
   --accent: #22d3ee;
   --accent-soft: rgba(34, 211, 238, 0.12);
   --success: #34d399;
@@ -70,7 +68,6 @@
 
 @layer base {
   :root {
-    --gradient-primary: linear-gradient(135deg, var(--gradient-from) 0%, var(--gradient-to) 100%);
     color-scheme: dark;
   }
 
@@ -106,19 +103,24 @@
 }
 
 /*
- * Public surface (.pub) — a paper/ink palette for the marketing page and the
- * no-login demo, deliberately different from the dark product dashboard.
+ * Public surface (.pub) — Telegram-native paper/ink palette for the marketing
+ * page and the no-login demo, deliberately different from the dark product
+ * dashboard. Solid colors only: warm paper background, deep navy ink,
+ * Telegram sky blue as the single accent.
  * Unlayered on purpose: it outranks the base layer without !important.
  */
 .pub {
-  --pub-bg: #faf9f6;
+  --pub-bg: #f8f5f0;
   --pub-panel: #ffffff;
-  --pub-line: #e5e1d8;
-  --pub-line-strong: #cdc7ba;
-  --pub-ink: #1a1917;
-  --pub-ink-2: #4c4a45;
-  --pub-ink-3: #7f7a71;
-  --pub-accent: #1d5c4a;
+  --pub-line: #e4ddd0;
+  --pub-line-strong: #c8bfa9;
+  --pub-ink: #0f2b46;
+  --pub-ink-2: #43596e;
+  --pub-ink-3: #71879b;
+  --pub-accent: #229ed9;
+  --pub-accent-dark: #1b84b8;
+  --pub-wallpaper: #a8c0d8;
+  --pub-outgoing: #effdde;
   --primary: var(--pub-accent);
   background-color: var(--pub-bg);
   color: var(--pub-ink);
@@ -126,6 +128,17 @@
 }
 
 .pub ::selection {
-  background: rgba(29, 92, 74, 0.14);
+  background: rgba(34, 158, 217, 0.18);
   color: var(--pub-ink);
+}
+
+/*
+ * Telegram wallpaper texture — a flat blue-grey field with a sparse dot
+ * pattern (inline SVG tiles, no shading). Used behind chat bubbles in the
+ * landing mock and the live demo.
+ */
+.tg-wallpaper {
+  background-color: #a8c0d8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='4' cy='4' r='1.3' fill='%23ffffff' fill-opacity='0.32'/%3E%3Ccircle cx='16' cy='16' r='1.3' fill='%230f2b46' fill-opacity='0.07'/%3E%3C/svg%3E");
+  background-size: 24px 24px;
 }

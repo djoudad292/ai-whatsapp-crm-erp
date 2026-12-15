@@ -35,7 +35,7 @@ export default function TryPage() {
             <Link
               href="/try"
               aria-current="page"
-              className="whitespace-nowrap rounded-md bg-[var(--pub-ink)] px-3 py-2 text-[13px] font-medium text-[var(--pub-panel)]"
+              className="whitespace-nowrap rounded-md bg-[var(--pub-accent)] px-3 py-2 text-[13px] font-medium text-white"
             >
               Try it
             </Link>
@@ -52,7 +52,8 @@ export default function TryPage() {
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,44rem)] lg:gap-14">
           <div className="lg:pr-2">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--pub-accent)]">
+            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--pub-ink-2)]">
+              <span className="h-px w-8 bg-[var(--pub-accent)]" aria-hidden="true" />
               Live demo · no account needed
             </p>
             <h1 className="mt-3 font-display text-[28px] font-semibold leading-[1.15] tracking-tight text-[var(--pub-ink)] sm:text-[40px]">
@@ -68,7 +69,7 @@ export default function TryPage() {
             <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">
               <Link
                 href="#chat"
-                className="inline-flex items-center justify-center rounded-md bg-[var(--pub-ink)] px-4 py-2.5 text-[14px] font-medium text-[var(--pub-panel)] hover:bg-[#2e2c28]"
+                className="inline-flex items-center justify-center rounded-md bg-[var(--pub-accent)] px-4 py-2.5 text-[14px] font-medium text-white hover:bg-[var(--pub-accent-dark)]"
               >
                 Try it now — no signup
               </Link>
@@ -88,12 +89,12 @@ export default function TryPage() {
               </a>
             </div>
 
-            <p className="mt-4 max-w-lg text-[12px] leading-relaxed text-[var(--pub-ink-3)]">
-              Suggested prompts to start with:
-            </p>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {tryThese.map((t) => (
-                <li key={t}>
+            <h2 className="mt-9 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--pub-ink-3)]">
+              Worth trying
+            </h2>
+            <ol className="mt-3">
+              {tryThese.map((t, i) => (
+                <li key={t} className={i === tryThese.length - 1 ? "border-b border-[var(--pub-line)]" : ""}>
                   <button
                     type="button"
                     onClick={() => {
@@ -102,25 +103,28 @@ export default function TryPage() {
                         .getElementById("chat")
                         ?.scrollIntoView({ behavior: "smooth" });
                     }}
-                    className="inline-block cursor-pointer rounded-md border border-[var(--pub-line-strong)] bg-[var(--pub-panel)] px-3 py-1.5 text-[13px] text-[var(--pub-ink-2)] hover:text-[var(--pub-ink)]"
+                    className="group flex w-full cursor-pointer items-baseline gap-4 border-t border-[var(--pub-line)] py-3 text-left"
                   >
-                    {t}
+                    <span className="font-display text-[16px] font-semibold leading-none text-[var(--pub-accent)]">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="flex-1 text-[14.5px] text-[var(--pub-ink)] group-hover:underline group-hover:decoration-[var(--pub-accent)] group-hover:underline-offset-4">
+                      &ldquo;{t}&rdquo;
+                    </span>
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0 self-center text-[var(--pub-ink-3)] group-hover:text-[var(--pub-accent-dark)]">
+                      <path d="M3 8h9.5M9 3.5 13.5 8 9 12.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
                   </button>
                 </li>
               ))}
-            </ul>
+            </ol>
           </div>
 
           <div id="chat" className="scroll-mt-20 lg:pt-4">
             <DemoChat starter={starter} />
-            <p className="mt-2 text-[11px] leading-relaxed text-[var(--pub-ink-3)]">
-              Worth trying:{" "}
-              {tryThese.map((t, i) => (
-                <span key={t}>
-                  {i > 0 && " · "}
-                  <span className="text-[var(--pub-ink-2)]">&ldquo;{t}&rdquo;</span>
-                </span>
-              ))}
+            <p className="mt-2.5 text-[11.5px] leading-relaxed text-[var(--pub-ink-3)]">
+              Live demo — replies come from the same agent behind @DjaouadcrmBot on
+              Telegram.
             </p>
           </div>
         </div>
