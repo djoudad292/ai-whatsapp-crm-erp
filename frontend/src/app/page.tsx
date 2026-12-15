@@ -147,7 +147,7 @@ export default function Home() {
               <div
                 className="overflow-hidden rounded-[18px] border border-[var(--pub-line-strong)] bg-white"
                 role="img"
-                aria-label="Illustration of a Telegram conversation with the Djaouad CRM bot: a customer orders two units of Product A and the bot confirms order ORD-1797, total 25.00 USD."
+                aria-label="Illustration of a Telegram conversation with the Djaouad CRM bot: a customer orders two units of Product A and the bot confirms order ORD-1797, total 50.00 USD."
               >
                 {/* Window chrome */}
                 <div className="flex items-center gap-3 border-b border-[var(--pub-line)] bg-white px-4 py-3">
@@ -185,14 +185,14 @@ export default function Home() {
 
                   <div className="max-w-[82%] w-fit rounded-[14px] rounded-bl-[4px] bg-white px-3 py-2">
                     <p className="text-[14px] leading-snug text-[var(--pub-ink)]">
-                      In stock — 14 units at 12.50 USD each. Creating your order now…
+                      Product A (A-001): 93 in stock, price 25.00. Creating your order now...
                     </p>
                     <p className="mt-1 text-right text-[11px] text-[var(--pub-ink-3)]">09:41</p>
                   </div>
 
                   <div className="max-w-[82%] w-fit rounded-[14px] rounded-bl-[4px] bg-white px-3 py-2">
                     <p className="text-[14px] leading-snug text-[var(--pub-ink)]">
-                      Order ORD-1797… created successfully. Total: 25.00 USD
+                      Order ORD-1797… created successfully. Total: 50.00 USD
                     </p>
                     <p className="mt-1 text-right text-[11px] text-[var(--pub-ink-3)]">09:42</p>
                   </div>
