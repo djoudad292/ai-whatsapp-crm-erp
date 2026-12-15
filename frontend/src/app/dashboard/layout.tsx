@@ -49,7 +49,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <Bot size={17} className="text-white" />
         </span>
         <span className="truncate text-[13px] font-bold tracking-tight">
-          WhatsApp CRM
+          Telegram CRM
           <span className="block text-[10px] font-normal text-fg-muted">AI · CRM · ERP</span>
         </span>
       </Link>
@@ -115,7 +115,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <button onClick={() => setOpen(true)} aria-label="Open menu" className="flex h-10 w-10 shrink-0 items-center justify-center rounded p-1.5 text-fg-secondary hover:bg-surface-hover hover:text-fg">
             <Menu size={20} />
           </button>
-          <span className="truncate whitespace-nowrap text-sm font-bold">WhatsApp CRM</span>
+          <span className="truncate whitespace-nowrap text-sm font-bold">Telegram CRM</span>
         </header>
         <main className="p-3 sm:p-6">{children}</main>
       </div>

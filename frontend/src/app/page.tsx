@@ -7,7 +7,7 @@ export default function Home() {
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex shrink-0 items-baseline gap-2.5">
             <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-[var(--pub-ink)]">
-              WhatsApp CRM
+              Telegram CRM
             </span>
             <span className="hidden whitespace-nowrap text-[11px] text-[var(--pub-ink-3)] sm:inline">
               AI · CRM · ERP
@@ -34,10 +34,10 @@ export default function Home() {
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           <div className="max-w-3xl">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--pub-accent)]">
-              WhatsApp · CRM · ERP
+              Telegram · CRM · ERP
             </p>
             <h1 className="mt-3 font-display text-[34px] font-semibold leading-[1.1] tracking-tight text-[var(--pub-ink)] sm:text-[52px]">
-              Turn WhatsApp messages into orders,
+              Turn Telegram messages into orders,
               <br className="hidden sm:block" />
               customers and ERP records.
             </h1>
@@ -61,12 +61,20 @@ export default function Home() {
               >
                 Open the dashboard
               </Link>
+              <a
+                href="https://t.me/DjaouadcrmBot"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center rounded-md border border-[var(--pub-line-strong)] px-5 py-3 text-[15px] font-medium text-[var(--pub-ink)] hover:bg-[var(--pub-panel)]"
+              >
+                Open @DjaouadcrmBot
+              </a>
             </div>
 
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-[var(--pub-ink-3)]">
               <li className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--pub-accent)]" />
-                Inbound WhatsApp webhooks
+                Live Telegram bot channel
               </li>
               <li className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--pub-accent)]" />
@@ -85,7 +93,7 @@ export default function Home() {
             {[
               {
                 title: "Conversations",
-                body: "Every WhatsApp thread, its messages and the customer behind it, in one place.",
+                body: "Every Telegram thread, its messages and the customer behind it, in one place.",
               },
               {
                 title: "Orders",
@@ -111,7 +119,7 @@ export default function Home() {
 
       <footer className="border-t border-[var(--pub-line)]">
         <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-6 text-[11px] leading-5 text-[var(--pub-ink-3)] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <span>WhatsApp CRM · Next.js, NestJS, Postgres</span>
+          <span>Telegram CRM · Next.js, NestJS, Postgres</span>
           <span>
             Built by{" "}
             <a

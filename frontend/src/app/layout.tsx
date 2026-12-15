@@ -10,7 +10,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "AI WhatsApp CRM/ERP",
+  title: "AI Telegram CRM/ERP",
   description: "AI WhatsApp -> CRM -> ERP integration platform",
   icons: { icon: "/icon.svg" },
 };

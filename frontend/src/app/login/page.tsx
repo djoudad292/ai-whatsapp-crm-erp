@@ -45,7 +45,7 @@ export default function Login() {
           </div>
           <h1 className="text-2xl font-bold text-[var(--pub-ink)]">Sign in</h1>
           <p className="mt-2 text-sm text-[var(--pub-ink-2)]">
-            Welcome back to the WhatsApp CRM dashboard
+            Welcome back to the Telegram CRM dashboard
           </p>
         </div>
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
