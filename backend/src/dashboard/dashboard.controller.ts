@@ -127,6 +127,7 @@ export class DashboardController {
   /** Advance an order through its lifecycle; cancelling restocks items. */
   @Patch("orders/:id/status")
   async updateOrderStatus(@Param("id") id: string, @Body() body: any = {}) {
+    this.assertUuid(id);
     const target = String(body?.status || "").toLowerCase();
     const orderRepo = this.ds.getRepository(Order);
     const order: any = await orderRepo.findOne({ where: { id } });
@@ -168,7 +169,14 @@ export class DashboardController {
     return { ...order, status: target };
   }
 
+  private assertUuid(id: string) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+      throw new HttpException({ error: "not_found" }, HttpStatus.NOT_FOUND);
+    }
+  }
+
   private async decide(id: string, status: "approved" | "rejected", decidedBy: string) {
+    this.assertUuid(id);
     const repo = this.ds.getRepository(ApprovalRequest);
     const row: any = await repo.findOne({ where: { id } });
     if (!row) throw new HttpException({ error: "not_found" }, HttpStatus.NOT_FOUND);
