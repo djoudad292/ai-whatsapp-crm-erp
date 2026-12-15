@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard, MessageSquare, ShoppingCart, Users, Package,
-  CheckSquare, ScrollText, Activity, LogOut, Bot, Menu, X,
+  CheckSquare, ScrollText, Activity, LogOut, Menu, X,
 } from "lucide-react";
 
 const NAV = [
@@ -45,9 +45,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const sidebar = (
     <div className="flex h-full flex-col">
       <Link href="/" className="flex items-center gap-2 px-4 pb-4 pt-5">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#6063ee] to-[#7d55f3] shadow-glow">
-          <Bot size={17} className="text-white" />
-        </span>
+        <img src="/logo.png" alt="" className="h-8 w-8 rounded-lg" />
         <span className="truncate text-[13px] font-bold tracking-tight">
           Telegram CRM
           <span className="block text-[10px] font-normal text-fg-muted">AI · CRM · ERP</span>
@@ -115,6 +113,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <button onClick={() => setOpen(true)} aria-label="Open menu" className="flex h-10 w-10 shrink-0 items-center justify-center rounded p-1.5 text-fg-secondary hover:bg-surface-hover hover:text-fg">
             <Menu size={20} />
           </button>
+          <img src="/logo.png" alt="" className="h-8 w-8 rounded-lg" />
           <span className="truncate whitespace-nowrap text-sm font-bold">Telegram CRM</span>
         </header>
         <main className="p-3 sm:p-6">{children}</main>

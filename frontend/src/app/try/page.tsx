@@ -17,6 +17,7 @@ export default function TryPage() {
       <header className="sticky top-0 z-40 border-b border-[var(--pub-line)] bg-[var(--pub-bg)]">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex shrink-0 items-baseline gap-2.5">
+            <img src="/logo.png" alt="" className="h-8 w-8 rounded-lg" />
             <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-[var(--pub-ink)]">
               Telegram CRM
             </span>
