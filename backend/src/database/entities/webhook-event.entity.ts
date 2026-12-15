@@ -22,7 +22,7 @@ export class WebhookEvent {
   @PrimaryGeneratedColumn("uuid")
   id!: string;
 
-  @Column({ type: "enum", enum: ["odoo", "whatsapp"] })
+  @Column({ type: "enum", enum: ["odoo", "whatsapp", "telegram"] })
   @Index()
   source!: WebhookEventSource;
 

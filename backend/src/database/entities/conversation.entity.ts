@@ -32,7 +32,7 @@ export class Conversation {
   @Index()
   externalId!: string;
 
-  @Column({ type: "enum", enum: ["whatsapp"] })
+  @Column({ type: "enum", enum: ["whatsapp", "telegram"] })
   channel!: ConversationChannel;
 
   @Column({ type: "uuid", nullable: true })
