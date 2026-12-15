@@ -1,5 +1,6 @@
-import { Body, Controller, Get, HttpException, HttpStatus, Inject, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, HttpException, HttpStatus, Inject, Param, Patch, Post, Query, Req, UnauthorizedException, UseGuards } from "@nestjs/common";
 import { AuthGuard } from "../auth/auth.guard";
+import { AuthService } from "../auth/auth.service";
 import { DataSource } from "typeorm";
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { Order } from "../database/entities/order.entity";
@@ -14,13 +15,21 @@ import { demoMessages } from "../webhooks/demo-store";
 /**
  * Dashboard API + approval/order actions. Authenticated with the HMAC
  * AuthGuard (frontend login issues the token; reads are capped newest-first).
+ *
+ * Every endpoint is guarded except `messages`, which additionally allows
+ * anonymous read-back of demo threads only: the public /try demo chat has
+ * no token, but its conversations are created with `to: "demo"` so their
+ * externalId is `wa:<from>:demo` (see webhooks ingest).
  */
 @Controller("api")
-@UseGuards(AuthGuard)
 export class DashboardController {
-  constructor(@Inject(getDataSourceToken()) private readonly ds: DataSource) {}
+  constructor(
+    @Inject(getDataSourceToken()) private readonly ds: DataSource,
+    private readonly auth: AuthService,
+  ) {}
 
   @Get("orders")
+  @UseGuards(AuthGuard)
   async orders(@Query("take") take = "25") {
     const rows = await this.ds.getRepository(Order).find({
       order: { createdAt: "DESC" },
@@ -39,6 +48,7 @@ export class DashboardController {
   }
 
   @Get("conversations")
+  @UseGuards(AuthGuard)
   async conversations(@Query("take") take = "25") {
     const convs = await this.ds.getRepository(Conversation).find({
       order: { createdAt: "DESC" },
@@ -61,10 +71,39 @@ export class DashboardController {
   }
 
   @Get("conversations/:id/messages")
-  async messages(@Param("id") id: string) {
+  async messages(@Param("id") id: string, @Req() req: any) {
     if (!this.ds.isInitialized) {
       // No-DB demo mode: serve the in-memory thread (webhook + reply).
       return demoMessages.get(id) ?? [];
+    }
+    // A valid Bearer token (dashboard users) may read any thread.
+    const header = req?.headers?.["authorization"] as string | undefined;
+    let authError: unknown = null;
+    let allowed = false;
+    if (header?.startsWith("Bearer ")) {
+      try {
+        this.auth.verifyToken(header.slice(7));
+        allowed = true;
+      } catch (err) {
+        authError = err;
+      }
+    } else if (header) {
+      authError = new UnauthorizedException("Missing bearer token");
+    }
+    if (!allowed) {
+      // Anonymous read-back is demo-only: the conversation must exist and
+      // its externalId (`wa:<from>:demo`, from the webhook ingest with
+      // `to: "demo"`) must end with ":demo". Missing and non-demo threads
+      // both get 401 so existence is not leaked to unauthenticated callers.
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+      const conversation = isUuid
+        ? await this.ds.getRepository(Conversation).findOne({ where: { id } })
+        : null;
+      if (!conversation?.externalId?.endsWith(":demo")) {
+        throw authError instanceof UnauthorizedException
+          ? authError
+          : new UnauthorizedException("Missing bearer token");
+      }
     }
     return this.ds.getRepository(Message).find({
       where: { conversationId: id },
@@ -74,6 +113,7 @@ export class DashboardController {
   }
 
   @Get("customers")
+  @UseGuards(AuthGuard)
   async customers(@Query("take") take = "50") {
     return this.ds.getRepository(Customer).find({
       order: { createdAt: "DESC" },
@@ -82,11 +122,13 @@ export class DashboardController {
   }
 
   @Get("products")
+  @UseGuards(AuthGuard)
   async products() {
     return this.ds.getRepository(Product).find({ order: { name: "ASC" } });
   }
 
   @Get("audit")
+  @UseGuards(AuthGuard)
   async audit(@Query("take") take = "50") {
     const rows = await this.ds.getRepository(AuditLog).find({
       order: { createdAt: "DESC" },
@@ -96,6 +138,7 @@ export class DashboardController {
   }
 
   @Get("approvals")
+  @UseGuards(AuthGuard)
   async approvals(@Query("status") status?: string) {
     const where: any = {};
     if (status) where.status = status;
@@ -107,11 +150,13 @@ export class DashboardController {
   }
 
   @Post("approvals/:id/approve")
+  @UseGuards(AuthGuard)
   async approve(@Param("id") id: string, @Body() body: any = {}) {
     return this.decide(id, "approved", body?.decidedBy ?? "dashboard");
   }
 
   @Post("approvals/:id/reject")
+  @UseGuards(AuthGuard)
   async reject(@Param("id") id: string, @Body() body: any = {}) {
     return this.decide(id, "rejected", body?.decidedBy ?? "dashboard");
   }
@@ -126,6 +171,7 @@ export class DashboardController {
 
   /** Advance an order through its lifecycle; cancelling restocks items. */
   @Patch("orders/:id/status")
+  @UseGuards(AuthGuard)
   async updateOrderStatus(@Param("id") id: string, @Body() body: any = {}) {
     this.assertUuid(id);
     const target = String(body?.status || "").toLowerCase();
